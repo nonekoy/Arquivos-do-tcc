@@ -1,0 +1,282 @@
+[
+  {
+    "id": "refactor_01",
+    "category": "refactoring",
+    "difficulty": "easy",
+    "description": "Refatore o código removendo números mágicos e melhorando nomes de variáveis.",
+    "code": "def calc(x, y, z):\n    r = x * 0.15\n    if r > 500:\n        r = 500\n    t = y * 1.1\n    if z == 1:\n        t = t * 0.9\n    return (x + t) - r\n",
+    "verification": "def test():\n    assert abs(calc(1000, 200, 1) - (1000 + 200*1.1*0.9) + 150) < 0.01\n    assert abs(calc(5000, 100, 0) - (5000 + 100*1.1) + 500) < 0.01\ntest()\n"
+  },
+  {
+    "id": "refactor_02",
+    "category": "refactoring",
+    "difficulty": "easy",
+    "description": "Refatore o código eliminando duplicação de lógica.",
+    "code": "def process_admin(user):\n    if user['active']:\n        name = user['name'].strip().title()\n        email = user['email'].strip().lower()\n        user['name'] = name\n        user['email'] = email\n        user['role'] = 'admin'\n    return user\n\ndef process_guest(user):\n    if user['active']:\n        name = user['name'].strip().title()\n        email = user['email'].strip().lower()\n        user['name'] = name\n        user['email'] = email\n        user['role'] = 'guest'\n    return user\n",
+    "verification": "def test():\n    u = {'name': ' john ', 'email': ' J@X.COM ', 'active': True}\n    r = process_admin(dict(u))\n    assert r['name'] == 'John' and r['email'] == 'j@x.com' and r['role'] == 'admin'\n    r2 = process_guest(dict(u))\n    assert r2['role'] == 'guest'\ntest()\n"
+  },
+  {
+    "id": "refactor_03",
+    "category": "refactoring",
+    "difficulty": "easy",
+    "description": "Refatore a função longa dividindo-a em funções menores com responsabilidade única.",
+    "code": "def generate_report(orders):\n    total = 0\n    for o in orders:\n        total += o['price'] * o['qty']\n    discount = 0\n    if total > 1000:\n        discount = total * 0.10\n    elif total > 500:\n        discount = total * 0.05\n    final = total - discount\n    lines = []\n    for o in orders:\n        lines.append(f\"{o['name']}: R${o['price']:.2f} x {o['qty']}\")\n    summary = f\"Subtotal: R${total:.2f}\\nDesconto: R${discount:.2f}\\nTotal: R${final:.2f}\"\n    return '\\n'.join(lines) + '\\n' + summary\n",
+    "verification": "def test():\n    orders = [{'name': 'A', 'price': 100.0, 'qty': 6}, {'name': 'B', 'price': 200.0, 'qty': 3}]\n    r = generate_report(orders)\n    assert 'R$1200.00' in r\n    assert 'R$120.00' in r\n    assert 'R$1080.00' in r\n    assert 'Desconto' in r or 'desconto' in r.lower()\ntest()\n"
+  },
+  {
+    "id": "refactor_04",
+    "category": "refactoring",
+    "difficulty": "medium",
+    "description": "Refatore os condicionais aninhados usando cláusulas de guarda (early return).",
+    "code": "def get_shipping_cost(order):\n    cost = 0\n    if order is not None:\n        if order.get('items'):\n            if order['total'] > 0:\n                if order['total'] >= 200:\n                    cost = 0\n                else:\n                    if order.get('express'):\n                        cost = 25\n                    else:\n                        cost = 10\n            else:\n                cost = 0\n        else:\n            cost = 0\n    return cost\n",
+    "verification": "def test():\n    assert get_shipping_cost(None) == 0\n    assert get_shipping_cost({'items': [], 'total': 100}) == 0\n    assert get_shipping_cost({'items': [1], 'total': 250}) == 0\n    assert get_shipping_cost({'items': [1], 'total': 100, 'express': True}) == 25\n    assert get_shipping_cost({'items': [1], 'total': 100}) == 10\ntest()\n"
+  },
+  {
+    "id": "refactor_05",
+    "category": "refactoring",
+    "difficulty": "medium",
+    "description": "Refatore substituindo o padrão repetitivo por uma estrutura de dados e iteração.",
+    "code": "def apply_discount(price, code):\n    if code == 'SAVE10':\n        return price * 0.90\n    if code == 'SAVE20':\n        return price * 0.80\n    if code == 'SAVE30':\n        return price * 0.70\n    if code == 'SAVE40':\n        return price * 0.60\n    if code == 'SAVE50':\n        return price * 0.50\n    return price\n",
+    "verification": "def test():\n    assert apply_discount(100, 'SAVE10') == 90.0\n    assert apply_discount(100, 'SAVE50') == 50.0\n    assert apply_discount(100, 'INVALID') == 100\ntest()\n"
+  },
+  {
+    "id": "refactor_06",
+    "category": "refactoring",
+    "difficulty": "medium",
+    "description": "Refatore separando a lógica de negócio da formatação de saída.",
+    "code": "def process_and_print_invoice(items):\n    subtotal = sum(i['price'] * i['qty'] for i in items)\n    tax = subtotal * 0.12\n    total = subtotal + tax\n    print(f\"{'Item':<20} {'Qtd':>5} {'Preço':>10} {'Total':>10}\")\n    print('-' * 50)\n    for i in items:\n        line_total = i['price'] * i['qty']\n        print(f\"{i['name']:<20} {i['qty']:>5} {i['price']:>10.2f} {line_total:>10.2f}\")\n    print('-' * 50)\n    print(f\"Subtotal: R${subtotal:.2f}\")\n    print(f\"Imposto (12%): R${tax:.2f}\")\n    print(f\"Total: R${total:.2f}\")\n    return total\n",
+    "verification": "def test():\n    items = [{'name': 'Produto A', 'price': 50.0, 'qty': 2}]\n    result = process_and_print_invoice(items)\n    assert abs(result - 112.0) < 0.01\ntest()\n"
+  },
+  {
+    "id": "refactor_07",
+    "category": "refactoring",
+    "difficulty": "medium",
+    "description": "Refatore a classe extraindo métodos e reduzindo o tamanho do método principal.",
+    "code": "class OrderProcessor:\n    def process(self, order):\n        if not order.get('items'):\n            return {'error': 'no items'}\n        total = 0\n        for item in order['items']:\n            if item['qty'] <= 0:\n                return {'error': 'invalid qty'}\n            if item['price'] <= 0:\n                return {'error': 'invalid price'}\n            total += item['price'] * item['qty']\n        if order.get('coupon') == 'VIP':\n            total *= 0.85\n        tax = total * 0.1\n        total += tax\n        return {'total': round(total, 2), 'tax': round(tax, 2)}\n",
+    "verification": "def test():\n    p = OrderProcessor()\n    assert p.process({})['error'] == 'no items'\n    r = p.process({'items': [{'price': 100.0, 'qty': 2}]})\n    assert r['total'] == 220.0\n    r2 = p.process({'items': [{'price': 100.0, 'qty': 2}], 'coupon': 'VIP'})\n    assert abs(r2['total'] - 187.0) < 0.01\ntest()\n"
+  },
+  {
+    "id": "refactor_08",
+    "category": "refactoring",
+    "difficulty": "hard",
+    "description": "Refatore para reduzir o acoplamento entre funções e eliminar o uso de variável global.",
+    "code": "GLOBAL_TAX_RATE = 0.15\n\ndef calculate_tax(amount):\n    return amount * GLOBAL_TAX_RATE\n\ndef calculate_total(items):\n    subtotal = sum(i['price'] * i['qty'] for i in items)\n    tax = calculate_tax(subtotal)\n    return subtotal + tax\n\ndef format_receipt(items, customer_name):\n    total = calculate_total(items)\n    tax = calculate_tax(sum(i['price'] * i['qty'] for i in items))\n    return f\"{customer_name}: total=R${total:.2f} tax=R${tax:.2f}\"\n",
+    "verification": "def test():\n    items = [{'price': 100.0, 'qty': 1}]\n    r = format_receipt(items, 'Ana')\n    assert '115.00' in r and '15.00' in r\ntest()\n"
+  },
+  {
+    "id": "refactor_09",
+    "category": "refactoring",
+    "difficulty": "hard",
+    "description": "Refatore o algoritmo O(n²) para O(n) usando estrutura de dados adequada.",
+    "code": "def find_duplicates(items):\n    duplicates = []\n    for i in range(len(items)):\n        for j in range(i + 1, len(items)):\n            if items[i] == items[j] and items[i] not in duplicates:\n                duplicates.append(items[i])\n    return sorted(duplicates)\n",
+    "verification": "def test():\n    assert find_duplicates([1, 2, 3, 2, 4, 1]) == [1, 2]\n    assert find_duplicates([1, 2, 3]) == []\n    assert find_duplicates([]) == []\ntest()\n"
+  },
+  {
+    "id": "refactor_10",
+    "category": "refactoring",
+    "difficulty": "hard",
+    "description": "Refatore substituindo a cadeia de if/elif por polimorfismo ou dicionário de estratégias.",
+    "code": "def calculate_shipping(weight, method):\n    if method == 'standard':\n        if weight <= 1:\n            return 10.0\n        elif weight <= 5:\n            return 15.0\n        else:\n            return 20.0\n    elif method == 'express':\n        if weight <= 1:\n            return 20.0\n        elif weight <= 5:\n            return 30.0\n        else:\n            return 45.0\n    elif method == 'overnight':\n        if weight <= 1:\n            return 35.0\n        elif weight <= 5:\n            return 50.0\n        else:\n            return 70.0\n    return 0.0\n",
+    "verification": "def test():\n    assert calculate_shipping(0.5, 'standard') == 10.0\n    assert calculate_shipping(3, 'express') == 30.0\n    assert calculate_shipping(10, 'overnight') == 70.0\n    assert calculate_shipping(1, 'unknown') == 0.0\ntest()\n"
+  },
+  {
+    "id": "test_01",
+    "category": "unit_tests",
+    "difficulty": "easy",
+    "description": "Escreva testes unitários com pytest para as funções utilitárias abaixo.",
+    "code": "def celsius_to_fahrenheit(c):\n    return (c * 9/5) + 32\n\ndef fahrenheit_to_celsius(f):\n    return (f - 32) * 5/9\n\ndef is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)\n",
+    "verification": "def test():\n    assert celsius_to_fahrenheit(0) == 32\n    assert celsius_to_fahrenheit(100) == 212\n    assert abs(fahrenheit_to_celsius(32)) < 0.001\n    assert is_leap_year(2000) == True\n    assert is_leap_year(1900) == False\n    assert is_leap_year(2024) == True\ntest()\n",
+    "mutants": [
+      "def celsius_to_fahrenheit(c):\n    return (c * 9/5) + 30\n\ndef fahrenheit_to_celsius(f):\n    return (f - 32) * 5/9\n\ndef is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)\n",
+      "def celsius_to_fahrenheit(c):\n    return (c * 9/5) + 32\n\ndef fahrenheit_to_celsius(f):\n    return (f - 32) * 5/9\n\ndef is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0)\n"
+    ]
+  },
+  {
+    "id": "test_02",
+    "category": "unit_tests",
+    "difficulty": "easy",
+    "description": "Escreva testes unitários com pytest para as funções de manipulação de strings.",
+    "code": "def slugify(text):\n    import re\n    text = text.lower().strip()\n    text = re.sub(r'[^\\w\\s-]', '', text)\n    text = re.sub(r'[\\s_-]+', '-', text)\n    return text.strip('-')\n\ndef truncate(text, max_length, suffix='...'):\n    if len(text) <= max_length:\n        return text\n    return text[:max_length - len(suffix)] + suffix\n",
+    "verification": "def test():\n    assert slugify('Hello World!') == 'hello-world'\n    assert slugify('  Python 3.9  ') == 'python-39'\n    assert truncate('Hello World', 5) == 'He...'\n    assert truncate('Hi', 10) == 'Hi'\ntest()\n",
+    "mutants": [
+      "def slugify(text):\n    import re\n    text = text.strip()\n    text = re.sub(r'[^\\w\\s-]', '', text)\n    text = re.sub(r'[\\s_-]+', '-', text)\n    return text.strip('-')\n\ndef truncate(text, max_length, suffix='...'):\n    if len(text) <= max_length:\n        return text\n    return text[:max_length - len(suffix)] + suffix\n",
+      "def slugify(text):\n    import re\n    text = text.lower().strip()\n    text = re.sub(r'[^\\w\\s-]', '', text)\n    text = re.sub(r'[\\s_-]+', '-', text)\n    return text.strip('-')\n\ndef truncate(text, max_length, suffix='...'):\n    if len(text) <= max_length:\n        return text\n    return text[:max_length]\n"
+    ]
+  },
+  {
+    "id": "test_03",
+    "category": "unit_tests",
+    "difficulty": "easy",
+    "description": "Escreva testes unitários com pytest para as funções de operação em listas.",
+    "code": "def flatten(nested):\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n\ndef chunk(lst, size):\n    return [lst[i:i+size] for i in range(0, len(lst), size)]\n",
+    "verification": "def test():\n    assert flatten([1, [2, 3], [4, [5, 6]]]) == [1, 2, 3, 4, 5, 6]\n    assert flatten([]) == []\n    assert chunk([1,2,3,4,5], 2) == [[1,2],[3,4],[5]]\n    assert chunk([], 3) == []\ntest()\n",
+    "mutants": [
+      "def flatten(nested):\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(item)\n        else:\n            result.append(item)\n    return result\n\ndef chunk(lst, size):\n    return [lst[i:i+size] for i in range(0, len(lst), size)]\n",
+      "def flatten(nested):\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n\ndef chunk(lst, size):\n    return [lst[i:i+size] for i in range(0, len(lst) - size + 1, size)]\n"
+    ]
+  },
+  {
+    "id": "test_04",
+    "category": "unit_tests",
+    "difficulty": "medium",
+    "description": "Escreva testes unitários cobrindo casos normais, borda e exceções.",
+    "code": "def divide(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('arguments must be numeric')\n    if b == 0:\n        raise ValueError('division by zero')\n    return a / b\n\ndef safe_get(d, key, default=None):\n    if not isinstance(d, dict):\n        raise TypeError('first argument must be a dict')\n    return d.get(key, default)\n",
+    "verification": "def test():\n    assert divide(10, 2) == 5.0\n    try:\n        divide(1, 0)\n        assert False\n    except ValueError:\n        pass\n    try:\n        divide('a', 1)\n        assert False\n    except TypeError:\n        pass\n    assert safe_get({'a': 1}, 'a') == 1\n    assert safe_get({'a': 1}, 'b', 0) == 0\ntest()\n",
+    "mutants": [
+      "def divide(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('arguments must be numeric')\n    if b == 0:\n        return 0\n    return a / b\n\ndef safe_get(d, key, default=None):\n    if not isinstance(d, dict):\n        raise TypeError('first argument must be a dict')\n    return d.get(key, default)\n",
+      "def divide(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('arguments must be numeric')\n    if b == 0:\n        raise ValueError('division by zero')\n    return a / b\n\ndef safe_get(d, key, default=None):\n    return d.get(key, default)\n"
+    ]
+  },
+  {
+    "id": "test_05",
+    "category": "unit_tests",
+    "difficulty": "medium",
+    "description": "Escreva testes unitários para a função de validação de dados.",
+    "code": "def validate_user(data):\n    errors = []\n    if not data.get('name') or len(data['name'].strip()) < 2:\n        errors.append('name must have at least 2 characters')\n    email = data.get('email', '')\n    if '@' not in email or '.' not in email.split('@')[-1]:\n        errors.append('invalid email')\n    age = data.get('age')\n    if age is None or not isinstance(age, int) or age < 0 or age > 150:\n        errors.append('invalid age')\n    return errors\n",
+    "verification": "def test():\n    assert validate_user({'name': 'Ana', 'email': 'ana@test.com', 'age': 25}) == []\n    errs = validate_user({'name': 'A', 'email': 'bad', 'age': -1})\n    assert len(errs) == 3\n    assert validate_user({'name': 'Jo', 'email': 'jo@x.com', 'age': 200}) != []\ntest()\n",
+    "mutants": [
+      "def validate_user(data):\n    errors = []\n    if not data.get('name') or len(data['name'].strip()) < 2:\n        errors.append('name must have at least 2 characters')\n    email = data.get('email', '')\n    if '@' not in email:\n        errors.append('invalid email')\n    age = data.get('age')\n    if age is None or not isinstance(age, int) or age < 0 or age > 150:\n        errors.append('invalid age')\n    return errors\n",
+      "def validate_user(data):\n    errors = []\n    if not data.get('name') or len(data['name'].strip()) < 2:\n        errors.append('name must have at least 2 characters')\n    email = data.get('email', '')\n    if '@' not in email or '.' not in email.split('@')[-1]:\n        errors.append('invalid email')\n    age = data.get('age')\n    if age is None or not isinstance(age, int) or age > 150:\n        errors.append('invalid age')\n    return errors\n"
+    ]
+  },
+  {
+    "id": "test_06",
+    "category": "unit_tests",
+    "difficulty": "medium",
+    "description": "Escreva testes unitários para a classe BankAccount.",
+    "code": "class BankAccount:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self._balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError('amount must be positive')\n        self._balance += amount\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError('amount must be positive')\n        if amount > self._balance:\n            raise ValueError('insufficient funds')\n        self._balance -= amount\n\n    def balance(self):\n        return self._balance\n",
+    "verification": "def test():\n    acc = BankAccount('Ana', 100)\n    acc.deposit(50)\n    assert acc.balance() == 150\n    acc.withdraw(30)\n    assert acc.balance() == 120\n    try:\n        acc.withdraw(200)\n        assert False\n    except ValueError:\n        pass\ntest()\n",
+    "mutants": [
+      "class BankAccount:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self._balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError('amount must be positive')\n        self._balance += amount\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError('amount must be positive')\n        self._balance -= amount\n\n    def balance(self):\n        return self._balance\n",
+      "class BankAccount:\n    def __init__(self, owner, balance=0.0):\n        self.owner = owner\n        self._balance = balance\n\n    def deposit(self, amount):\n        self._balance += amount\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError('amount must be positive')\n        if amount > self._balance:\n            raise ValueError('insufficient funds')\n        self._balance -= amount\n\n    def balance(self):\n        return self._balance\n"
+    ]
+  },
+  {
+    "id": "test_07",
+    "category": "unit_tests",
+    "difficulty": "medium",
+    "description": "Escreva testes unitários para a função de parsing de CSV simples.",
+    "code": "def parse_csv_line(line, delimiter=','):\n    if not line:\n        return []\n    result = []\n    current = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == delimiter and not in_quotes:\n            result.append(current.strip())\n            current = ''\n        else:\n            current += char\n    result.append(current.strip())\n    return result\n",
+    "verification": "def test():\n    assert parse_csv_line('a,b,c') == ['a', 'b', 'c']\n    assert parse_csv_line('\"hello world\",b') == ['hello world', 'b']\n    assert parse_csv_line('') == []\n    assert parse_csv_line('a;b', delimiter=';') == ['a', 'b']\ntest()\n",
+    "mutants": [
+      "def parse_csv_line(line, delimiter=','):\n    if not line:\n        return []\n    result = []\n    current = ''\n    in_quotes = False\n    for char in line:\n        if char == delimiter and not in_quotes:\n            result.append(current.strip())\n            current = ''\n        else:\n            current += char\n    result.append(current.strip())\n    return result\n",
+      "def parse_csv_line(line, delimiter=','):\n    result = []\n    current = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == delimiter and not in_quotes:\n            result.append(current.strip())\n            current = ''\n        else:\n            current += char\n    result.append(current.strip())\n    return result\n"
+    ]
+  },
+  {
+    "id": "test_08",
+    "category": "unit_tests",
+    "difficulty": "hard",
+    "description": "Escreva testes unitários para a função de cálculo de frete com múltiplas regras.",
+    "code": "def calculate_order_total(items, customer_type='regular', coupon=None):\n    if not items:\n        raise ValueError('order must have at least one item')\n    subtotal = sum(i['price'] * i['qty'] for i in items)\n    discount = 0\n    if customer_type == 'vip':\n        discount += subtotal * 0.10\n    if coupon == 'EXTRA15':\n        discount += (subtotal - discount) * 0.15\n    subtotal_after_discount = subtotal - discount\n    tax = subtotal_after_discount * 0.08\n    shipping = 0 if subtotal_after_discount >= 150 else 15.0\n    return round(subtotal_after_discount + tax + shipping, 2)\n",
+    "verification": "def test():\n    items = [{'price': 100.0, 'qty': 2}]\n    r = calculate_order_total(items)\n    assert r == round(200 * 1.08, 2)\n    r_vip = calculate_order_total(items, 'vip')\n    assert r_vip < r\n    try:\n        calculate_order_total([])\n        assert False\n    except ValueError:\n        pass\ntest()\n",
+    "mutants": [
+      "def calculate_order_total(items, customer_type='regular', coupon=None):\n    if not items:\n        raise ValueError('order must have at least one item')\n    subtotal = sum(i['price'] * i['qty'] for i in items)\n    discount = 0\n    if customer_type == 'vip':\n        discount += subtotal * 0.20\n    if coupon == 'EXTRA15':\n        discount += (subtotal - discount) * 0.15\n    subtotal_after_discount = subtotal - discount\n    tax = subtotal_after_discount * 0.08\n    shipping = 0 if subtotal_after_discount >= 150 else 15.0\n    return round(subtotal_after_discount + tax + shipping, 2)\n",
+      "def calculate_order_total(items, customer_type='regular', coupon=None):\n    if not items:\n        raise ValueError('order must have at least one item')\n    subtotal = sum(i['price'] * i['qty'] for i in items)\n    discount = 0\n    if customer_type == 'vip':\n        discount += subtotal * 0.10\n    if coupon == 'EXTRA15':\n        discount += (subtotal - discount) * 0.15\n    subtotal_after_discount = subtotal - discount\n    tax = subtotal_after_discount * 0.08\n    shipping = 15.0\n    return round(subtotal_after_discount + tax + shipping, 2)\n"
+    ]
+  },
+  {
+    "id": "test_09",
+    "category": "unit_tests",
+    "difficulty": "hard",
+    "description": "Escreva testes unitários para a função recursiva de busca em árvore.",
+    "code": "def find_in_tree(node, target):\n    if node is None:\n        return False\n    if node['value'] == target:\n        return True\n    for child in node.get('children', []):\n        if find_in_tree(child, target):\n            return True\n    return False\n\ndef tree_depth(node):\n    if node is None:\n        return 0\n    if not node.get('children'):\n        return 1\n    return 1 + max(tree_depth(c) for c in node['children'])\n",
+    "verification": "def test():\n    tree = {'value': 1, 'children': [{'value': 2, 'children': [{'value': 4, 'children': []}]}, {'value': 3, 'children': []}]}\n    assert find_in_tree(tree, 4) == True\n    assert find_in_tree(tree, 9) == False\n    assert find_in_tree(None, 1) == False\n    assert tree_depth(tree) == 3\ntest()\n",
+    "mutants": [
+      "def find_in_tree(node, target):\n    if node is None:\n        return False\n    if node['value'] == target:\n        return True\n    for child in node.get('children', []):\n        if child['value'] == target:\n            return True\n    return False\n\ndef tree_depth(node):\n    if node is None:\n        return 0\n    if not node.get('children'):\n        return 1\n    return 1 + max(tree_depth(c) for c in node['children'])\n",
+      "def find_in_tree(node, target):\n    if node is None:\n        return False\n    if node['value'] == target:\n        return True\n    for child in node.get('children', []):\n        if find_in_tree(child, target):\n            return True\n    return False\n\ndef tree_depth(node):\n    if node is None:\n        return 0\n    if not node.get('children'):\n        return 0\n    return 1 + max(tree_depth(c) for c in node['children'])\n"
+    ]
+  },
+  {
+    "id": "test_10",
+    "category": "unit_tests",
+    "difficulty": "hard",
+    "description": "Escreva testes unitários para o sistema de permissões baseado em papéis.",
+    "code": "PERMISSIONS = {\n    'admin': {'read', 'write', 'delete', 'manage_users'},\n    'editor': {'read', 'write'},\n    'viewer': {'read'},\n}\n\ndef can(user, action):\n    if not isinstance(user, dict):\n        raise TypeError('user must be a dict')\n    role = user.get('role')\n    if role not in PERMISSIONS:\n        return False\n    return action in PERMISSIONS[role]\n\ndef require_permission(user, action):\n    if not can(user, action):\n        raise PermissionError(f\"Action '{action}' not allowed for role '{user.get('role')}'\")  \n",
+    "verification": "def test():\n    admin = {'role': 'admin'}\n    viewer = {'role': 'viewer'}\n    assert can(admin, 'delete') == True\n    assert can(viewer, 'write') == False\n    assert can({'role': 'unknown'}, 'read') == False\n    try:\n        require_permission(viewer, 'delete')\n        assert False\n    except PermissionError:\n        pass\ntest()\n",
+    "mutants": [
+      "PERMISSIONS = {\n    'admin': {'read', 'write', 'delete', 'manage_users'},\n    'editor': {'read', 'write', 'delete'},\n    'viewer': {'read'},\n}\n\ndef can(user, action):\n    if not isinstance(user, dict):\n        raise TypeError('user must be a dict')\n    role = user.get('role')\n    if role not in PERMISSIONS:\n        return False\n    return action in PERMISSIONS[role]\n\ndef require_permission(user, action):\n    if not can(user, action):\n        raise PermissionError(f\"Action '{action}' not allowed for role '{user.get('role')}'\")  \n",
+      "PERMISSIONS = {\n    'admin': {'read', 'write', 'delete', 'manage_users'},\n    'editor': {'read', 'write'},\n    'viewer': {'read'},\n}\n\ndef can(user, action):\n    if not isinstance(user, dict):\n        raise TypeError('user must be a dict')\n    role = user.get('role')\n    if role not in PERMISSIONS:\n        return False\n    return action in PERMISSIONS[role]\n\ndef require_permission(user, action):\n    if False:\n        raise PermissionError(f\"Action '{action}' not allowed for role '{user.get('role')}'\")  \n"
+    ]
+  },
+  {
+    "id": "debug_01",
+    "category": "debug",
+    "difficulty": "easy",
+    "description": "O código abaixo contém um bug. Identifique e corrija.",
+    "code": "def sum_list(numbers):\n    total = 0\n    for i in range(1, len(numbers)):\n        total += numbers[i]\n    return total\n",
+    "verification": "def test():\n    assert sum_list([1, 2, 3, 4, 5]) == 15\n    assert sum_list([10]) == 10\n    assert sum_list([]) == 0\ntest()\n"
+  },
+  {
+    "id": "debug_02",
+    "category": "debug",
+    "difficulty": "easy",
+    "description": "O código abaixo contém um bug. Identifique e corrija.",
+    "code": "def is_adult(age):\n    return age > 18\n",
+    "verification": "def test():\n    assert is_adult(18) == True\n    assert is_adult(17) == False\n    assert is_adult(19) == True\ntest()\n"
+  },
+  {
+    "id": "debug_03",
+    "category": "debug",
+    "difficulty": "easy",
+    "description": "O código abaixo contém um bug. Identifique e corrija.",
+    "code": "def count_vowels(text):\n    count = 0\n    vowels = 'aeiou'\n    for char in text:\n        if char in vowels:\n            count += 1\n    return count\n\nprint(count_vowels('Hello World'))\n",
+    "verification": "def test():\n    assert count_vowels('Hello World') == 3\n    assert count_vowels('AEIOU') == 5\n    assert count_vowels('aeiou') == 5\ntest()\n"
+  },
+  {
+    "id": "debug_04",
+    "category": "debug",
+    "difficulty": "medium",
+    "description": "O código abaixo contém um bug sutil. Identifique e corrija.",
+    "code": "def append_to_list(value, lst=[]):\n    lst.append(value)\n    return lst\n",
+    "verification": "def test():\n    r1 = append_to_list(1)\n    r2 = append_to_list(2)\n    assert r1 == [1]\n    assert r2 == [2]\ntest()\n"
+  },
+  {
+    "id": "debug_05",
+    "category": "debug",
+    "difficulty": "medium",
+    "description": "O código abaixo contém um bug. Identifique e corrija.",
+    "code": "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    return total / len(numbers)\n\ndef weighted_average(values, weights):\n    total = 0\n    for v, w in zip(values, weights):\n        total += v * w\n    return total / len(weights)\n",
+    "verification": "def test():\n    assert average([1, 2, 3]) == 2.0\n    assert abs(weighted_average([10, 20], [1, 3]) - 17.5) < 0.001\n    assert abs(weighted_average([100, 200], [2, 8]) - 180.0) < 0.001\ntest()\n"
+  },
+  {
+    "id": "debug_06",
+    "category": "debug",
+    "difficulty": "medium",
+    "description": "O código abaixo contém um bug de lógica. Identifique e corrija.",
+    "code": "def categorize_score(score):\n    \"\"\"Retorna o conceito (A-F) de uma nota de 0 a 100; notas fora desse intervalo retornam 'invalid'.\"\"\"\n    if score >= 90:\n        return 'A'\n    elif score >= 80:\n        return 'B'\n    elif score >= 70:\n        return 'C'\n    elif score >= 60:\n        return 'D'\n    elif score < 60:\n        return 'F'\n    else:\n        return 'invalid'\n",
+    "verification": "def test():\n    assert categorize_score(95) == 'A'\n    assert categorize_score(85) == 'B'\n    assert categorize_score(55) == 'F'\n    assert categorize_score(60) == 'D'\n    assert categorize_score(-1) == 'invalid'\ntest()\n"
+  },
+  {
+    "id": "debug_07",
+    "category": "debug",
+    "difficulty": "medium",
+    "description": "O código abaixo contém um bug. Identifique e corrija.",
+    "code": "def binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) / 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1\n",
+    "verification": "def test():\n    assert binary_search([1, 3, 5, 7, 9], 5) == 2\n    assert binary_search([1, 3, 5, 7, 9], 1) == 0\n    assert binary_search([1, 3, 5, 7, 9], 9) == 4\n    assert binary_search([1, 3, 5, 7, 9], 4) == -1\ntest()\n"
+  },
+  {
+    "id": "debug_08",
+    "category": "debug",
+    "difficulty": "hard",
+    "description": "O código abaixo contém um bug no caso base da recursão. Identifique e corrija.",
+    "code": "def fibonacci(n):\n    if n == 0:\n        return 0\n    if n == 1:\n        return 1\n    if n == 2:\n        return 1\n    return fibonacci(n - 1) + fibonacci(n - 3)\n",
+    "verification": "def test():\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n    assert fibonacci(5) == 5\n    assert fibonacci(10) == 55\ntest()\n"
+  },
+  {
+    "id": "debug_09",
+    "category": "debug",
+    "difficulty": "hard",
+    "description": "O código abaixo contém um bug no algoritmo. Identifique e corrija.",
+    "code": "def merge_sorted(a, b):\n    result = []\n    i, j = 0, 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            result.append(a[i])\n            i += 1\n        else:\n            result.append(b[j])\n            j += 1\n    while i < len(a):\n        result.append(a[i])\n        i += 1\n    return result\n",
+    "verification": "def test():\n    assert merge_sorted([1, 3, 5], [2, 4, 6]) == [1, 2, 3, 4, 5, 6]\n    assert merge_sorted([1, 2], [3, 4]) == [1, 2, 3, 4]\n    assert merge_sorted([], [1, 2]) == [1, 2]\n    assert merge_sorted([1, 2], []) == [1, 2]\ntest()\n"
+  },
+  {
+    "id": "debug_10",
+    "category": "debug",
+    "difficulty": "hard",
+    "description": "O código abaixo produz resultado errado para certas entradas. Identifique e corrija o bug.",
+    "code": "def calculate_discount(price, quantity, is_member):\n    \"\"\"Aplica 10% de desconto para 10 ou mais unidades e 5% para membros (descontos somam, no máximo 15%).\"\"\"\n    discount = 0\n    if quantity >= 10:\n        discount += 0.10\n    if is_member:\n        discount += 0.05\n    if quantity >= 10 and is_member:\n        discount += 0.05\n    discounted = price * (1 - discount)\n    if discounted < 0:\n        discounted = 0\n    return round(discounted, 2)\n",
+    "verification": "def test():\n    assert calculate_discount(100, 5, False) == 100.0\n    assert calculate_discount(100, 10, False) == 90.0\n    assert calculate_discount(100, 5, True) == 95.0\n    assert calculate_discount(100, 10, True) == 85.0\ntest()\n"
+  }
+]
